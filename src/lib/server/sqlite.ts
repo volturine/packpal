@@ -2,7 +2,7 @@ import type { Database } from 'better-sqlite3';
 import { drizzle } from 'drizzle-orm/sqlite-proxy';
 import type { Db } from './db-types';
 
-// The same files `wrangler d1 migrations apply` runs on Cloudflare.
+// The same files `cf d1 migrations apply` runs on Cloudflare.
 const migrations = import.meta.glob('/cf/migrations/*.sql', {
 	query: '?raw',
 	import: 'default',

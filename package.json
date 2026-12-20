@@ -14,6 +14,7 @@
 		"@tailwindcss/vite": "^4.3.5",
 		"@types/better-sqlite3": "^9.6.0",
 		"@types/node": "^26",
+		"cf": "^1.2.0",
 		"eslint": "^10.16.0",
 		"eslint-config-prettier": "^10.2.0",
 		"eslint-plugin-svelte": "^3.24.1",
@@ -55,9 +56,10 @@
 		"test:ui": "playwright test --ui",
 		"validate": "npm run lint && npm run check && npm run test:unit && npm run build && npm run build:cloudflare",
 		"build:cloudflare": "DEPLOY_TARGET=cloudflare vite build",
-		"cf:dev": "npm run build:cloudflare && wrangler d1 migrations apply PACKPAL_DB --local --env '' && wrangler dev --env ''",
-		"cf:deploy": "npm run build:cloudflare && wrangler d1 migrations apply PACKPAL_DB --remote --env '' && wrangler deploy --env ''",
-		"cf:deploy:dev": "npm run build:cloudflare && python3 scripts/reset_cloudflare_dev.py && wrangler d1 migrations apply PACKPAL_DB --remote --env dev && wrangler deploy --env dev"
+		"build:cloudflare:dev": "DEPLOY_TARGET=cloudflare vite build --mode dev",
+		"cf:dev": "npx cf d1 migrations apply e3144492-d46f-401b-8175-487eca7631c0 --local --dir cf/migrations && DEPLOY_TARGET=cloudflare npx cf dev",
+		"cf:deploy": "npm run build:cloudflare && npx cf d1 migrations apply e3144492-d46f-401b-8175-487eca7631c0 --dir cf/migrations && npx cf deploy --prebuilt",
+		"cf:deploy:dev": "npm run build:cloudflare:dev && python3 scripts/reset_cloudflare_dev.py && npx cf d1 migrations apply 3689f38b-220d-40f3-bf60-5ce4a8684e57 --dir cf/migrations && npx cf deploy --prebuilt --mode dev"
 	},
 	"type": "module",
 	"overrides": {

@@ -36,14 +36,14 @@ Production image and Tailscale setups live in `docker/`.
 
 ## Cloudflare Workers
 
-The hosted deployment runs on Cloudflare Workers with a D1 database. `wrangler.jsonc`
+The hosted deployment runs on Cloudflare Workers with a D1 database. `cloudflare.config.ts`
 holds both environments: production (`packpal.kripso-world.com`, database `packpal`)
 and development (`dev.packpal.kripso-world.com`, database `packpal-dev`). The schema
 lives in `cf/migrations/`; Node applies the same files on startup.
 
 ```sh
-npm run build:cloudflare   # Workers bundle in .svelte-kit/cloudflare/
-npm run cf:dev             # wrangler dev against a local D1 (secrets from .dev.vars)
+npm run build:cloudflare   # Workers Build Output in .cloudflare/output/
+npm run cf:dev             # local Worker against a local D1 (secrets from .dev.vars)
 npm run cf:deploy          # production: migrate D1, deploy Worker
 npm run cf:deploy:dev      # development: wipe D1, migrate, deploy Worker
 ```

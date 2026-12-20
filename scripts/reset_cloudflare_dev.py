@@ -15,8 +15,7 @@ from collections.abc import Mapping, Sequence
 from graphlib import CycleError, TopologicalSorter
 
 
-DATABASE = "PACKPAL_DB"
-DEV_ENV = "dev"
+DATABASE_ID = "3689f38b-220d-40f3-bf60-5ce4a8684e57"
 LIST_OBJECTS = (
     'SELECT m.type, m.name, fk."table" AS parent FROM sqlite_master AS m '
     "LEFT JOIN pragma_foreign_key_list(m.name) AS fk "
@@ -30,6 +29,8 @@ def quote_ident(name: str) -> str:
 
 
 def parse_d1_rows(payload: object) -> list[dict[str, object]]:
+    if isinstance(payload, dict) and "result" in payload:
+        payload = payload["result"]
     blocks = payload if isinstance(payload, list) else [payload]
     rows: list[dict[str, object]] = []
     for block in blocks:
@@ -88,9 +89,9 @@ def drop_sql(objects: Sequence[Mapping[str, object]]) -> str | None:
     return "; ".join(["PRAGMA defer_foreign_keys = ON", *statements])
 
 
-def wrangler(args: Sequence[str], env: Mapping[str, str] | None = None) -> subprocess.CompletedProcess[str]:
+def cf_d1_query(sql: str, env: Mapping[str, str] | None = None) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
-        ["npx", "wrangler", *args],
+        ["npx", "cf", "d1", "query", DATABASE_ID, "--sql", sql],
         capture_output=True,
         text=True,
         env={**os.environ, **(env or {}), "CI": "true"},
@@ -102,11 +103,8 @@ def echo(result: subprocess.CompletedProcess[str]) -> None:
     sys.stderr.write(result.stderr)
 
 
-def d1_execute(command: str, *extra: str, env: Mapping[str, str] | None = None) -> subprocess.CompletedProcess[str]:
-    result = wrangler(
-        ["d1", "execute", DATABASE, "--remote", "--env", DEV_ENV, "--yes", *extra, "--command", command],
-        env,
-    )
+def d1_execute(command: str, env: Mapping[str, str] | None = None) -> subprocess.CompletedProcess[str]:
+    result = cf_d1_query(command, env)
     echo(result)
     if result.returncode != 0:
         raise SystemExit(result.returncode)
@@ -114,7 +112,7 @@ def d1_execute(command: str, *extra: str, env: Mapping[str, str] | None = None) 
 
 
 def wipe_d1(env: Mapping[str, str] | None = None) -> None:
-    listed = d1_execute(LIST_OBJECTS, "--json", env=env)
+    listed = d1_execute(LIST_OBJECTS, env=env)
     try:
         payload = json.loads(listed.stdout)
     except json.JSONDecodeError as error:

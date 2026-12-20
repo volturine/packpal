@@ -1,4 +1,4 @@
-# Secrets for `npm run cf:dev` (wrangler dev). Copy to .dev.vars; never commit it.
+# Secrets for `npm run cf:dev`. Copy to .dev.vars; never commit it.
 # AI is disabled until OpenRouter and both Stripe secrets are configured.
 OPENROUTER_API_KEY=...
 

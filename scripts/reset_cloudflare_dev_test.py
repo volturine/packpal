@@ -158,30 +158,28 @@ class WipeTests(unittest.TestCase):
             connection.close()
 
     @patch("scripts.reset_cloudflare_dev.echo")
-    @patch("scripts.reset_cloudflare_dev.wrangler")
-    def test_drops_listed_objects(self, wrangler, _echo):
+    @patch("scripts.reset_cloudflare_dev.cf_d1_query")
+    def test_drops_listed_objects(self, cf_d1_query, _echo):
         listing = json.dumps([{"results": [{"type": "table", "name": "users"}]}])
-        wrangler.side_effect = [
+        cf_d1_query.side_effect = [
             SimpleNamespace(returncode=0, stdout=listing, stderr=""),
             SimpleNamespace(returncode=0, stdout="", stderr=""),
         ]
         wipe_d1()
-        drop_args = wrangler.call_args_list[1].args[0]
-        self.assertEqual(drop_args[-1], 'PRAGMA defer_foreign_keys = ON; DROP TABLE IF EXISTS "users"')
-        self.assertIn("--env", drop_args)
-        self.assertEqual(drop_args[drop_args.index("--env") + 1], "dev")
+        drop_sql_arg = cf_d1_query.call_args_list[1].args[0]
+        self.assertEqual(drop_sql_arg, 'PRAGMA defer_foreign_keys = ON; DROP TABLE IF EXISTS "users"')
 
     @patch("scripts.reset_cloudflare_dev.echo")
-    @patch("scripts.reset_cloudflare_dev.wrangler")
-    def test_skips_drop_on_empty_database(self, wrangler, _echo):
-        wrangler.return_value = SimpleNamespace(returncode=0, stdout="[]", stderr="")
+    @patch("scripts.reset_cloudflare_dev.cf_d1_query")
+    def test_skips_drop_on_empty_database(self, cf_d1_query, _echo):
+        cf_d1_query.return_value = SimpleNamespace(returncode=0, stdout="[]", stderr="")
         wipe_d1()
-        self.assertEqual(wrangler.call_count, 1)
+        self.assertEqual(cf_d1_query.call_count, 1)
 
     @patch("scripts.reset_cloudflare_dev.echo")
-    @patch("scripts.reset_cloudflare_dev.wrangler")
-    def test_propagates_failures(self, wrangler, _echo):
-        wrangler.return_value = SimpleNamespace(returncode=1, stdout="", stderr="Unauthorized\n")
+    @patch("scripts.reset_cloudflare_dev.cf_d1_query")
+    def test_propagates_failures(self, cf_d1_query, _echo):
+        cf_d1_query.return_value = SimpleNamespace(returncode=1, stdout="", stderr="Unauthorized\n")
         with self.assertRaises(SystemExit) as raised:
             wipe_d1()
         self.assertEqual(raised.exception.code, 1)

@@ -59,8 +59,9 @@ jobs:
 
       - name: Validate Cloudflare deployments
         run: |
-          npx wrangler deploy --dry-run --env=""
-          npx wrangler deploy --dry-run --env dev
+          npx cf deploy --prebuilt --dry-run
+          npm run build:cloudflare:dev
+          npx cf deploy --prebuilt --mode dev --dry-run
 
   deploy-cloudflare-dev:
     name: Deploy Cloudflare development
@@ -107,11 +108,12 @@ jobs:
       - name: Deploy development Worker
         run: |
           python3 -c 'from scripts.cloudflare_secrets import deployment_secrets; import os; deployment_secrets(os.environ)'
-          npm run build:cloudflare
+          npm run build:cloudflare:dev
           python3 scripts/reset_cloudflare_dev.py
-          npx wrangler d1 migrations apply PACKPAL_DB --remote --env dev
-          npx wrangler deploy --env dev
-          python3 scripts/cloudflare_secrets.py | npx wrangler secret bulk --env dev
+          npx cf d1 migrations apply 3689f38b-220d-40f3-bf60-5ce4a8684e57 --dir cf/migrations
+          python3 scripts/cloudflare_secrets.py > "$RUNNER_TEMP/packpal-worker-secrets.json"
+          npx cf deploy --prebuilt --mode dev --secrets-file "$RUNNER_TEMP/packpal-worker-secrets.json"
+          rm -f "$RUNNER_TEMP/packpal-worker-secrets.json"
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -154,9 +156,10 @@ jobs:
         run: |
           python3 -c 'from scripts.cloudflare_secrets import deployment_secrets; import os; deployment_secrets(os.environ)'
           npm run build:cloudflare
-          npx wrangler d1 migrations apply PACKPAL_DB --remote --env=""
-          npx wrangler deploy --env=""
-          python3 scripts/cloudflare_secrets.py | npx wrangler secret bulk --env=""
+          npx cf d1 migrations apply e3144492-d46f-401b-8175-487eca7631c0 --dir cf/migrations
+          python3 scripts/cloudflare_secrets.py > "$RUNNER_TEMP/packpal-worker-secrets.json"
+          npx cf deploy --prebuilt --secrets-file "$RUNNER_TEMP/packpal-worker-secrets.json"
+          rm -f "$RUNNER_TEMP/packpal-worker-secrets.json"
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
