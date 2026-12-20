@@ -15,8 +15,8 @@ npm run format              # Prettier write
 npm run test:unit           # Vitest unit tests
 npm run test                # Playwright e2e (isolated test DB, port 5199)
 npm run build               # production build (adapter-node)
-npm run build:cloudflare    # Cloudflare Workers build (adapter-cloudflare, .svelte-kit/cloudflare/)
-npm run cf:dev              # wrangler dev against a local D1
+npm run build:cloudflare    # Cloudflare Workers build (adapter-cloudflare, .cloudflare/output/)
+npm run cf:dev              # local Worker against a local D1
 npm run validate            # lint + check + unit tests + Node and Cloudflare builds
 ```
 

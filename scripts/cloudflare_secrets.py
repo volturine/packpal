@@ -1,4 +1,4 @@
-"""Emit Worker secrets to wrangler secret bulk; stdout must never be logged."""
+"""Emit Worker secrets for cf deploy --secrets-file; stdout must never be logged."""
 
 import json
 import os

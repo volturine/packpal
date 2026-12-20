@@ -14,7 +14,7 @@ declare global {
 		// interface Locals {}
 		// interface PageData {}
 		// interface PageState {}
-		// Cloudflare Workers bindings from wrangler.jsonc; undefined under adapter-node.
+		// Cloudflare Workers bindings from cloudflare.config.ts; undefined under adapter-node.
 		interface Platform {
 			env: {
 				PACKPAL_DB: D1Database;
